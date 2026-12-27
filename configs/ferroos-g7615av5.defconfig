@@ -1,0 +1,464 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# FerroOS 6.1.2 Defconfig — ZTE ZXHN G7615AV5 (community, untested)
+# Hardware: ZX279133 (2x Cortex-A53 @ 1200 MHz), 512 MiB DDR3L, 256 MiB SPI-NAND
+#           (16 MiB raw FIT kernel @ 0x01700000 + 217 MiB shared dynamic UBI @ 0x02700000)
+#           + ZX279201A companion switch, 1x 2.5G RTL8226B (MDIO0 PHY1, reset gpio1.0)
+#           + 3x 1G GE + dual USB xHCI + 16-bit front-panel shift-register LEDs
+#           + MediaTek MT7916 DBDC Wi-Fi 6 (dual PCIe HIF 0x7906/0x790a, mt76/mt7915e)
+#           + Combo PON (XG-PON / GPON / 10G-EPON, GN28L95 BOSA on I2C0), FTTR master gateway.
+# NOTE: community board, no real-device verification yet. Do NOT flash without backing up
+#       the factory / ART / bootloader / UBI partitions and preparing a TTL rescue path.
+# Stack: Pure FerroOS native control plane (zte-core, ferro-web, ferro-ipsec-gw,
+#        zte-ota, zte-fttrd, zmesh) — ZERO LuCI / ZERO iStoreOS.
+
+CONFIG_TARGET_zte=y
+CONFIG_TARGET_zte_zx279133=y
+CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615av5=y
+
+# --- Hardware Drivers: ZX279201A 2.5G bridge + MT7916 Wi-Fi 6 (mt76 / mt7915e) ---
+CONFIG_PACKAGE_kmod-zte-zx279201=y
+CONFIG_PACKAGE_kmod-leds-zx279133-sr=y
+CONFIG_PACKAGE_kmod-i2c-gpio=y
+CONFIG_PACKAGE_kmod-usb-ledtrig-usbport=y
+CONFIG_PACKAGE_kmod-mt76=y
+CONFIG_PACKAGE_kmod-mt7915e=y
+CONFIG_PACKAGE_kmod-mt7916-firmware=y
+CONFIG_PACKAGE_wpad-openssl=y
+CONFIG_PACKAGE_iw=y
+CONFIG_PACKAGE_iwinfo=y
+CONFIG_PACKAGE_hostapd-utils=y
+CONFIG_PACKAGE_usteer=y
+CONFIG_PACKAGE_zte-wlan-caldata=y
+
+# Exclude other Wi-Fi chipsets (Qualcomm ath12k / MT7996 / MT7990 family)
+# CONFIG_PACKAGE_kmod-ath12k is not set
+# CONFIG_PACKAGE_kmod-mt7996e is not set
+# CONFIG_PACKAGE_kmod-mt7990-firmware is not set
+# CONFIG_PACKAGE_kmod-mt7992-firmware is not set
+# CONFIG_PACKAGE_kmod-mt7992-23-firmware is not set
+# CONFIG_PACKAGE_kmod-mt7996-firmware is not set
+# CONFIG_PACKAGE_kmod-mt7996-233-firmware is not set
+# CONFIG_PACKAGE_kmod-mt7915-firmware is not set
+
+# CONFIG_ALL_KMODS is not set
+CONFIG_BUSYBOX_CUSTOM=y
+CONFIG_GNUTLS_ALPN=y
+CONFIG_GNUTLS_ANON=y
+CONFIG_GNUTLS_DTLS_SRTP=y
+CONFIG_GNUTLS_HEARTBEAT=y
+CONFIG_GNUTLS_OCSP=y
+CONFIG_GNUTLS_PSK=y
+# CONFIG_GOLANG_BUILD_BOOTSTRAP is not set
+# CONFIG_KERNEL_ZRAM_BACKEND_FORCE_LZO is not set
+CONFIG_KERNEL_ZRAM_BACKEND_LZ4=y
+CONFIG_KERNEL_ZRAM_BACKEND_ZSTD=y
+CONFIG_KERNEL_ZRAM_BACKEND_LZO=y
+CONFIG_KERNEL_ZRAM_DEF_COMP_LZ4=y
+# CONFIG_KERNEL_ZRAM_DEF_COMP_LZO is not set
+# CONFIG_KERNEL_ZRAM_DEF_COMP_LZORLE is not set
+# CONFIG_KERNEL_ZRAM_DEF_COMP_ZSTD is not set
+# CONFIG_PACKAGE_airoha-en8811h-firmware is not set
+# CONFIG_PACKAGE_ath9k-htc-firmware is not set
+CONFIG_PACKAGE_avahi-dbus-daemon=y
+CONFIG_PACKAGE_bash=y
+# CONFIG_PACKAGE_batctl-default is not set
+# CONFIG_PACKAGE_brcmfmac-firmware-usb is not set
+# CONFIG_PACKAGE_btrfs-progs is not set
+CONFIG_PACKAGE_bzip2=y
+# CONFIG_PACKAGE_carl9170-firmware is not set
+CONFIG_PACKAGE_coreutils=y
+CONFIG_PACKAGE_coreutils-stty=y
+CONFIG_PACKAGE_davfs2=y
+CONFIG_PACKAGE_dbus=y
+CONFIG_PACKAGE_ddns-scripts=y
+CONFIG_PACKAGE_ddns-scripts-alidns=y
+CONFIG_PACKAGE_ddns-scripts-cloudflare=y
+CONFIG_PACKAGE_ddns-scripts-dnspod=y
+CONFIG_PACKAGE_ddns-scripts-dnspod-v3=y
+CONFIG_PACKAGE_ddns-scripts-noip=y
+CONFIG_PACKAGE_ddns-scripts-services=y
+CONFIG_PACKAGE_etherwake=y
+# CONFIG_PACKAGE_kmod-9pnet is not set
+# CONFIG_PACKAGE_kmod-9pvirtio is not set
+# CONFIG_PACKAGE_kmod-aic8800s is not set
+# CONFIG_PACKAGE_kmod-aic8800u is not set
+# CONFIG_PACKAGE_kmod-ar5523 is not set
+CONFIG_PACKAGE_kmod-asn1-decoder=y
+# CONFIG_PACKAGE_kmod-ath10k is not set
+# CONFIG_PACKAGE_kmod-ath10k-ct is not set
+# CONFIG_PACKAGE_kmod-ath10k-ct-smallbuffers is not set
+# CONFIG_PACKAGE_kmod-ath10k-smallbuffers is not set
+# CONFIG_PACKAGE_kmod-ath11k is not set
+# CONFIG_PACKAGE_kmod-ath11k-pci is not set
+# CONFIG_PACKAGE_kmod-ath5k is not set
+# CONFIG_PACKAGE_kmod-ath6kl-sdio is not set
+# CONFIG_PACKAGE_kmod-ath6kl-usb is not set
+# CONFIG_PACKAGE_kmod-ath9k is not set
+# CONFIG_PACKAGE_kmod-ath9k-htc is not set
+# CONFIG_PACKAGE_kmod-b43 is not set
+# CONFIG_PACKAGE_kmod-batman-adv is not set
+# CONFIG_PACKAGE_kmod-brcmfmac is not set
+# CONFIG_PACKAGE_kmod-brcmsmac is not set
+# CONFIG_PACKAGE_kmod-brcmutil is not set
+# CONFIG_PACKAGE_kmod-carl9170 is not set
+CONFIG_PACKAGE_kmod-crypto-blake2b=y
+CONFIG_PACKAGE_kmod-crypto-xxhash=y
+# CONFIG_PACKAGE_kmod-dahdi is not set
+CONFIG_PACKAGE_kmod-dnsresolver=y
+# CONFIG_PACKAGE_kmod-firewire is not set
+# CONFIG_PACKAGE_kmod-fs-9p is not set
+CONFIG_PACKAGE_kmod-fs-btrfs=m
+# CONFIG_PACKAGE_kmod-fs-cachefiles is not set
+CONFIG_PACKAGE_kmod-fs-cifs=y
+CONFIG_PACKAGE_kmod-fs-exfat=y
+CONFIG_PACKAGE_kmod-fs-ext4=y
+CONFIG_PACKAGE_kmod-fs-f2fs is not set
+CONFIG_PACKAGE_kmod-fs-ksmbd=y
+CONFIG_PACKAGE_kmod-fs-netfs=y
+# CONFIG_PACKAGE_kmod-fs-nfs-common-rpcsec is not set
+# CONFIG_PACKAGE_kmod-fs-nfsd is not set
+CONFIG_PACKAGE_kmod-fs-ntfs3=y
+CONFIG_PACKAGE_kmod-fs-smbfs-common=y
+# CONFIG_PACKAGE_kmod-fs-udf is not set
+# CONFIG_PACKAGE_kmod-fs-vfat is not set
+CONFIG_PACKAGE_kmod-fuse=y
+# CONFIG_PACKAGE_kmod-iwlwifi is not set
+CONFIG_PACKAGE_kmod-lib-crc16=y
+CONFIG_PACKAGE_kmod-lib-lz4=y
+CONFIG_PACKAGE_kmod-lib-lzo=y
+CONFIG_PACKAGE_kmod-lib-raid6=y
+CONFIG_PACKAGE_kmod-lib-xor=y
+CONFIG_PACKAGE_kmod-lib-xxhash=y
+CONFIG_PACKAGE_kmod-lib-zstd=y
+# CONFIG_PACKAGE_kmod-mac80211-hwsim is not set
+CONFIG_PACKAGE_kmod-md-mod=y
+CONFIG_PACKAGE_kmod-md-raid0=y
+CONFIG_PACKAGE_kmod-md-raid1=y
+CONFIG_PACKAGE_kmod-md-raid10=y
+CONFIG_PACKAGE_kmod-nf-socket=y
+CONFIG_PACKAGE_kmod-nf-tproxy=y
+CONFIG_PACKAGE_kmod-nft-socket=y
+CONFIG_PACKAGE_kmod-nft-tproxy=y
+CONFIG_PACKAGE_kmod-nls-cp437=y
+CONFIG_PACKAGE_kmod-nls-iso8859-1=y
+CONFIG_PACKAGE_kmod-nls-ucs2-utils=y
+CONFIG_PACKAGE_kmod-nls-utf8=y
+CONFIG_PACKAGE_kmod-oid-registry=y
+CONFIG_PACKAGE_kmod-tcp-bbr=y
+CONFIG_PACKAGE_kmod-usb-storage-extras=y
+CONFIG_PACKAGE_kmod-zram=y
+CONFIG_PACKAGE_ksmbd-server=y
+CONFIG_PACKAGE_libacl=y
+CONFIG_PACKAGE_libatomic=y
+CONFIG_PACKAGE_libavahi-client=y
+CONFIG_PACKAGE_libavahi-dbus-support=y
+CONFIG_PACKAGE_libbz2=y
+CONFIG_PACKAGE_libcap=y
+CONFIG_PACKAGE_libcap-ng=y
+CONFIG_PACKAGE_libdaemon=y
+CONFIG_PACKAGE_libdbus=y
+CONFIG_PACKAGE_libexpat=y
+CONFIG_PACKAGE_libfuse=y
+CONFIG_PACKAGE_libgmp=y
+CONFIG_PACKAGE_libgnutls=y
+CONFIG_PACKAGE_liblzma=y
+CONFIG_PACKAGE_liblzo=y
+CONFIG_PACKAGE_libncurses=y
+CONFIG_PACKAGE_libneon=y
+CONFIG_PACKAGE_libnettle=y
+CONFIG_PACKAGE_libparted=y
+CONFIG_PACKAGE_libpopt=y
+CONFIG_PACKAGE_libreadline=y
+CONFIG_PACKAGE_libstdcpp=m
+CONFIG_PACKAGE_libtasn1=y
+CONFIG_PACKAGE_libtirpc=y
+CONFIG_PACKAGE_liburing=y
+CONFIG_PACKAGE_libustream-mbedtls=m
+CONFIG_PACKAGE_libustream-openssl=y
+CONFIG_PACKAGE_libuv=y
+CONFIG_PACKAGE_libwebsockets-full=y
+CONFIG_PACKAGE_libzstd=y
+CONFIG_PACKAGE_lsblk=y
+
+# --- Pure FerroOS 6.1.2 UI & Control Plane (Zero LuCI / Zero iStoreOS) ---
+CONFIG_PACKAGE_ferro-base-defaults=y
+CONFIG_PACKAGE_ferro-web=y
+CONFIG_PACKAGE_zte-core=y
+CONFIG_PACKAGE_rpcd=y
+CONFIG_PACKAGE_zte-pon-core=y
+CONFIG_PACKAGE_zte-pon-tools=y
+CONFIG_PACKAGE_zte-pon-runtime=y
+CONFIG_PACKAGE_zte-sqm-runtime=y
+CONFIG_PACKAGE_zte-iptv-runtime=y
+CONFIG_PACKAGE_zte-iptv-msd=y
+CONFIG_PACKAGE_zte-iptv-omcproxy=y
+CONFIG_PACKAGE_zte-fttrd=y
+CONFIG_PACKAGE_zte-miniolt=y
+CONFIG_PACKAGE_uhttpd=y
+CONFIG_PACKAGE_openssl-util=y
+# CONFIG_PACKAGE_istoreos-files is not set
+# CONFIG_PACKAGE_istoreos-intl is not set
+# CONFIG_PACKAGE_luci is not set
+# CONFIG_PACKAGE_luci-light is not set
+# CONFIG_PACKAGE_luci-base is not set
+# CONFIG_PACKAGE_luci-ssl-openssl is not set
+# CONFIG_PACKAGE_luci-theme-zwrt is not set
+# CONFIG_PACKAGE_luci-theme-argon is not set
+# CONFIG_PACKAGE_luci-theme-bootstrap is not set
+# CONFIG_PACKAGE_luci-theme-design is not set
+# CONFIG_PACKAGE_luci-app-argon-config is not set
+# CONFIG_PACK_luci-app-quickstart is not set
+# CONFIG_PACKAGE_luci-app-store is not set
+# CONFIG_PACKAGE_luci-app-cpufreq is not set
+# CONFIG_PACKAGE_luci-app-zte-home is not set
+# CONFIG_PACKAGE_luci-app-zte-pon is not set
+# CONFIG_PACKAGE_luci-app-zte-sqm is not set
+# CONFIG_PACKAGE_luci-app-zte-roam is not set
+# CONFIG_PACKAGE_luci-app-zte-iptv is not set
+# CONFIG_PACKAGE_luci-app-zte-fttr is not set
+# CONFIG_PACKAGE_luci-app-zte-mesh is not set
+# CONFIG_PACKAGE_luci-app-zte-meshd is not set
+# CONFIG_PACKAGE_luci-app-zte-mesh is not set
+# CONFIG_PACKAGE_quickstart is not set
+# CONFIG_PACKAGE_taskd is not set
+# CONFIG_PACKAGE_uhttpd-mod-ubus is not set
+# CONFIG_PACKAGE_rpcd-mod-rrdns is not set
+# CONFIG_PACKAGE_rpcd-mod-ucode is not set
+
+# --- FerroOS IPsec Gateway & ZMesh Native Stack ---
+CONFIG_PACKAGE_strongswan=y
+CONFIG_PACKAGE_strongswan-charon=y
+CONFIG_PACKAGE_strongswan-swanctl=y
+CONFIG_PACKAGE_strongswan-mod-aes=y
+CONFIG_PACKAGE_strongswan-mod-attr=y
+CONFIG_PACKAGE_strongswan-mod-curve25519=y
+CONFIG_PACKAGE_strongswan-mod-gcm=y
+CONFIG_PACKAGE_strongswan-mod-gmp=y
+CONFIG_PACKAGE_strongswan-mod-hmac=y
+CONFIG_PACKAGE_strongswan-mod-kdf=y
+CONFIG_PACKAGE_strongswan-mod-kernel-netlink=y
+CONFIG_PACKAGE_strongswan-mod-pem=y
+CONFIG_PACKAGE_strongswan-mod-pubkey=y
+CONFIG_PACKAGE_strongswan-mod-random=y
+CONFIG_PACKAGE_strongswan-mod-sha1=y
+CONFIG_PACKAGE_strongswan-mod-sha2=y
+CONFIG_PACKAGE_strongswan-mod-socket-default=y
+CONFIG_PACKAGE_strongswan-mod-vici=y
+CONFIG_PACKAGE_strongswan-mod-x509=y
+CONFIG_PACKAGE_ferro-ipsec-gw=y
+CONFIG_PACKAGE_zte-meshd=y
+CONFIG_PACKAGE_zmeshd=y
+CONFIG_PACKAGE_zmeshd-ir=y
+CONFIG_PACKAGE_zmesh-ctl=y
+CONFIG_PACKAGE_zmesh-agent=y
+CONFIG_PACKAGE_jq=y
+CONFIG_PACKAGE_ddnsto=m
+CONFIG_PACKAGE_prplmesh=m
+CONFIG_PACKAGE_prplmesh-helper=m
+
+# --- Storage / System Utilities ---
+CONFIG_PACKAGE_mdadm=y
+CONFIG_PACKAGE_miniupnpd-nftables=y
+CONFIG_PACKAGE_ntfs3-mount=y
+CONFIG_PACKAGE_cifsmount=y
+CONFIG_PACKAGE_exfat-mkfs=y
+CONFIG_PACKAGE_parted=y
+CONFIG_PACKAGE_script-utils=y
+CONFIG_PACKAGE_shadow=y
+CONFIG_PACKAGE_shadow-chage=y
+CONFIG_PACKAGE_shadow-chfn=y
+CONFIG_PACKAGE_shadow-chgpasswd=y
+CONFIG_PACKAGE_shadow-chpasswd=y
+CONFIG_PACKAGE_shadow-chsh=y
+CONFIG_PACKAGE_shadow-common=y
+CONFIG_PACKAGE_shadow-expiry=y
+CONFIG_PACKAGE_shadow-gpasswd=y
+CONFIG_PACKAGE_shadow-groupadd=y
+CONFIG_PACKAGE_shadow-groupdel=y
+CONFIG_PACKAGE_shadow-groupmems=y
+CONFIG_PACKAGE_shadow-groupmod=y
+CONFIG_PACKAGE_shadow-grpck=y
+CONFIG_PACKAGE_shadow-grpunconv=y
+CONFIG_PACKAGE_shadow-login=y
+CONFIG_PACKAGE_shadow-logoutd=y
+CONFIG_PACKAGE_shadow-newgidmap=y
+CONFIG_PACKAGE_shadow-newgrp=y
+CONFIG_PACKAGE_shadow-newuidmap=y
+CONFIG_PACKAGE_shadow-newusers=y
+CONFIG_PACKAGE_shadow-nologin=y
+CONFIG_PACKAGE_shadow-passwd=y
+CONFIG_PACKAGE_shadow-pwck=y
+CONFIG_PACKAGE_shadow-pwconv=y
+CONFIG_PACKAGE_shadow-su=y
+CONFIG_PACKAGE_shadow-useradd=y
+CONFIG_PACKAGE_shadow-userdel=y
+CONFIG_PACKAGE_shadow-usermod=y
+CONFIG_PACKAGE_shadow-utils=y
+CONFIG_PACKAGE_shadow-vipw=y
+CONFIG_PACKAGE_smartd=y
+CONFIG_PACKAGE_smartmontools=y
+CONFIG_PACKAGE_smartmontools-drivedb=y
+CONFIG_PACKAGE_swap-utils=y
+CONFIG_PACKAGE_tar=y
+CONFIG_PACKAGE_terminfo=y
+CONFIG_PACKAGE_ttyd=y
+CONFIG_PACKAGE_wsdd2=y
+CONFIG_PACKAGE_xz=y
+CONFIG_PACKAGE_xz-utils=y
+CONFIG_PACKAGE_zram-swap=y
+CONFIG_PARTED_READLINE=y
+CONFIG_ZSTD_OPTIMIZE_O3=y
+CONFIG_shadow-all=y
+CONFIG_PACKAGE_ethtool-full=y
+CONFIG_PACKAGE_kmod-mdio-netlink=y
+CONFIG_PACKAGE_mdio-tools=y
+
+# --- Zero-ABI-Drift Signed Online Kmod Feed (Curated =m Set) ---
+CONFIG_SIGNED_PACKAGES=y
+# CONFIG_BUILDBOT is not set
+# CONFIG_PACKAGE_kmod-tun is not set
+# CONFIG_PACKAGE_kmod-nft-netdev is not set
+# CONFIG_PACKAGE_kmod-netconsole is not set
+# CONFIG_PACKAGE_kmod-6lowpan is not set
+# CONFIG_PACKAGE_kmod-ieee802154 is not set
+# CONFIG_PACKAGE_kmod-mpls is not set
+
+# Optional full Docker cgroup support
+CONFIG_KERNEL_CGROUP_FREEZER=y
+CONFIG_KERNEL_CGROUP_DEVICE=y
+
+# CO-RE eBPF / BTF / kprobes / XDP sockets
+CONFIG_KERNEL_XDP_SOCKETS=y
+CONFIG_KERNEL_DEBUG_INFO=y
+# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set
+CONFIG_KERNEL_DEBUG_INFO_BTF=y
+# CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES is not set
+CONFIG_KERNEL_KALLSYMS=y
+CONFIG_KERNEL_KPROBES=y
+CONFIG_KERNEL_KPROBE_EVENTS=y
+CONFIG_KERNEL_BPF_EVENTS=y
+
+# Docker / Container / Virtual Networking / Bridge / Netfilter / SQM
+CONFIG_PACKAGE_kmod-veth=m
+CONFIG_PACKAGE_kmod-br-netfilter=m
+CONFIG_PACKAGE_kmod-nf-ipvs=m
+CONFIG_PACKAGE_kmod-dummy=m
+CONFIG_PACKAGE_kmod-macvlan=y
+CONFIG_PACKAGE_kmod-ipvlan=m
+CONFIG_PACKAGE_kmod-ifb=m
+CONFIG_PACKAGE_kmod-bonding=m
+CONFIG_PACKAGE_kmod-ipt-core=m
+CONFIG_PACKAGE_kmod-ipt-nat=m
+CONFIG_PACKAGE_kmod-ipt-nat6=m
+CONFIG_PACKAGE_kmod-ipt-conntrack=m
+CONFIG_PACKAGE_kmod-ipt-conntrack-extra=m
+CONFIG_PACKAGE_kmod-ipt-extra=m
+CONFIG_PACKAGE_kmod-ipt-physdev=m
+CONFIG_PACKAGE_kmod-ipt-ipset=m
+CONFIG_PACKAGE_kmod-ipt-raw=m
+CONFIG_PACKAGE_kmod-ipt-filter=m
+CONFIG_PACKAGE_kmod-ipt-tproxy=m
+CONFIG_PACKAGE_kmod-ipt-socket=m
+CONFIG_PACKAGE_kmod-ipt-nfqueue=m
+CONFIG_PACKAGE_kmod-nf-conntrack-netlink=m
+CONFIG_PACKAGE_kmod-nft-compat=m
+CONFIG_PACKAGE_kmod-nft-bridge=m
+CONFIG_PACKAGE_kmod-nft-queue=m
+CONFIG_PACKAGE_kmod-nft-connlimit=y
+CONFIG_PACKAGE_kmod-nft-arp=m
+CONFIG_PACKAGE_kmod-nft-dup-inet=m
+CONFIG_PACKAGE_kmod-nft-ebtables=m
+CONFIG_PACKAGE_kmod-ebtables-ipv4=m
+CONFIG_PACKAGE_kmod-ebtables-ipv6=m
+CONFIG_PACKAGE_kmod-sched-core=m
+CONFIG_PACKAGE_kmod-sched-bpf=m
+CONFIG_PACKAGE_kmod-sched-cake=m
+CONFIG_PACKAGE_kmod-sched-ctinfo=m
+CONFIG_PACKAGE_kmod-sched-connmark=m
+CONFIG_PACKAGE_kmod-sched-flower=m
+
+# USB-Net / 4G / 5G Modems / 1G & 2.5G USB NICs
+CONFIG_PACKAGE_kmod-usb-net=m
+CONFIG_PACKAGE_kmod-usb-net-rndis=m
+CONFIG_PACKAGE_kmod-usb-net-cdc-ether=m
+CONFIG_PACKAGE_kmod-usb-net-cdc-ncm=m
+CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=m
+CONFIG_PACKAGE_kmod-usb-net-huawei-cdc-ncm=m
+CONFIG_PACKAGE_kmod-usb-net-qmi-wwan=m
+CONFIG_PACKAGE_kmod-usb-net-asix=m
+CONFIG_PACKAGE_kmod-usb-net-asix-ax88179=m
+CONFIG_PACKAGE_kmod-usb-net-rtl8152=m
+CONFIG_PACKAGE_kmod-usb-net-aqc111=m
+CONFIG_PACKAGE_kmod-usb-net-ipheth=m
+
+# USB-Serial / ACM / WDM / HID / Printer / Block
+CONFIG_PACKAGE_kmod-usb-serial=m
+CONFIG_PACKAGE_kmod-usb-serial-cp210x=m
+CONFIG_PACKAGE_kmod-usb-serial-ftdi=m
+CONFIG_PACKAGE_kmod-usb-serial-ch341=m
+CONFIG_PACKAGE_kmod-usb-serial-option=m
+CONFIG_PACKAGE_kmod-usb-serial-pl2303=m
+CONFIG_PACKAGE_kmod-usb-serial-wwan=m
+CONFIG_PACKAGE_kmod-usb-acm=m
+CONFIG_PACKAGE_kmod-usb-wdm=m
+CONFIG_PACKAGE_kmod-usb-hid=m
+CONFIG_PACKAGE_kmod-usb-printer=m
+CONFIG_PACKAGE_kmod-dm-raid=m
+CONFIG_PACKAGE_kmod-nbd=m
+CONFIG_PACKAGE_kmod-iscsi-initiator=m
+CONFIG_PACK_PACKAGE_kmod-scsi-generic=m
+CONFIG_PACKAGE_kmod-scsi-cdrom=m
+
+# Filesystems (NFS Client v3/v4, XFS, ISO9660)
+CONFIG_PACKAGE_kmod-fs-nfs=m
+CONFIG_PACKAGE_kmod-fs-nfs-common=m
+CONFIG_PACKAGE_kmod-fs-nfs-v3=m
+CONFIG_PACK_PACKAGE_kmod-fs-nfs-v4=m
+CONFIG_PACK_PACKAGE_kmod-fs-exportfs=m
+CONFIG_PACKAGE_kmod-fs-xfs=m
+CONFIG_PACKAGE_kmod-fs-isofs=m
+CONFIG_PACKAGE_kmod-fs-squashfs=m
+
+# VPN / PPP / L2TP / PPTP / Geneve
+CONFIG_PACKAGE_kmod-l2tp=m
+CONFIG_PACKAGE_kmod-l2tp-eth=m
+CONFIG_PACKAGE_kmod-l2tp-ip=m
+CONFIG_PACKAGE_kmod-pppol2tp=m
+CONFIG_PACKAGE_kmod-pptp=m
+CONFIG_PACKAGE_kmod-ppp-synctty=m
+CONFIG_PACKAGE_kmod-mppe=m
+CONFIG_PACK_PACKAGE_kmod-geneve=m
+
+# Diagnostics & Congestion Control
+CONFIG_PACKAGE_kmod-ikconfig=m
+CONFIG_PACKAGE_kmod-netlink-diag=m
+CONFIG_PACKAGE_kmod-xdp-sockets-diag=m
+CONFIG_PACKAGE_kmod-tcp-hybla=m
+CONFIG_PACKAGE_kmod-tcp-scalable=m
+CONFIG_PACKAGE_kmod-inet-diag=y
+CONFIG_KERNEL_INET_DIAG=y
+
+# Target-scoped iptables-nft userspace compat (=m only)
+CONFIG_PACKAGE_libxtables=m
+CONFIG_PACKAGE_libip4tc=m
+CONFIG_PACKAGE_libip6tc=m
+CONFIG_PACKAGE_libiptext=m
+CONFIG_PACKAGE_libiptext6=m
+CONFIG_PACKAGE_libiptext-nft=m
+CONFIG_PACKAGE_kmod-xtables-nft=m
+CONFIG_PACKAGE_iptables-nft=m
+CONFIG_PACKAGE_ip6tables-nft=m
+CONFIG_PACKAGE_iptables-mod-extra=m
+CONFIG_PACKAGE_iptables-mod-conntrack-extra=m
+CONFIG_PACKAGE_iptables-mod-ipopt=m
+CONFIG_PACKAGE_iptables-mod-filter=m
+
+# --- FerroOS 6.1.2 Release Version Metadata ---
+CONFIG_IMAGEOPT=y
+CONFIG_VERSIONOPT=y
+CONFIG_VERSION_DIST="FerroOS"
+CONFIG_VERSION_CODE="FerroOS-6.1.2"
+CONFIG_VERSION_HOME_URL="https://github.com/Heroicus/FerroOS"
+CONFIG_VERSION_BUG_URL="https://github.com/Heroicus/FerroOS/issues"
+# CONFIG_VERSION_FILENAMES is not set
+# CONFIG_VERSION_CODE_FILENAMES is not set
