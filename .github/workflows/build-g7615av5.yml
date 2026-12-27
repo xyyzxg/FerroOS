@@ -30,7 +30,6 @@ jobs:
           df -h / || true
           free -h || true
           nproc
-          ./scripts/feeds --version || true
 
       - name: Update and install feeds
         run: |
@@ -41,7 +40,6 @@ jobs:
         run: |
           cp configs/ferroos-g7615av5.defconfig .config
           make defconfig
-          # Sanity: confirm the target device was selected
           grep -q 'CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615av5=y' .config
 
       - name: Download packages
@@ -51,7 +49,7 @@ jobs:
         run: make -j"${{ inputs.jobs }}" ZWRT_BUILD_ID="${{ github.sha }}" V=s
 
       - name: Stage artifacts
-  run: |
+        run: |
           mkdir -p artifacts
           find bin/targets/zte/zx279133 -maxdepth 1 -type f 2>/dev/null || true
           cp -a bin/targets/zte/zx279133/* artifacts/ 2>/dev/null || true
