@@ -1,0 +1,65 @@
+name: Build G7615AV5 (community, untested)
+
+# Manual-triggered build for the community ZTE ZXHN G7615AV5 (ZX279133, MT7916 Wi-Fi 6).
+# This workflow is a draft port: it has NOT been run on a real runner. The ZTE target
+# in upstream FerroOS was validated on a dedicated warm GCP machine; this fork tries to
+# reproduce the standard OpenWrt build in a disposable Actions container.
+# Expected failure modes: feed branch unavailable, Rust toolchain mismatch, low free disk,
+# or job timeout. Adjust from the run logs if any step fails.
+
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "make parallelism (keep 2 on free runners to bound memory)"
+        type: string
+        default: "2"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/openwrt/buildbot/buildworker-v3.8.0:v9
+      options: --user root
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+
+      - name: Show environment
+        run: |
+          df -h / || true
+          free -h || true
+          nproc
+          ./scripts/feeds --version || true
+
+      - name: Update and install feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Apply G7615AV5 defconfig
+        run: |
+          cp configs/ferroos-g7615av5.defconfig .config
+          make defconfig
+          # Sanity: confirm the target device was selected
+          grep -q 'CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615av5=y' .config
+
+      - name: Download packages
+        run: make download -j2
+
+      - name: Build firmware
+        run: make -j"${{ inputs.jobs }}" ZWRT_BUILD_ID="${{ github.sha }}" V=s
+
+      - name: Stage artifacts
+  run: |
+          mkdir -p artifacts
+          find bin/targets/zte/zx279133 -maxdepth 1 -type f 2>/dev/null || true
+          cp -a bin/targets/zte/zx279133/* artifacts/ 2>/dev/null || true
+          ls -la artifacts/ || true
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FerroOS-G7615AV5-6.1.2
+          path: artifacts/
+          retention-days: 7
